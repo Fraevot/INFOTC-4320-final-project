@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Administrator Dashboard</title>
+        <style>
+            body {
+                font-family: Arial;
+                text-align: center;
+            }
+
+            table {
+                margin: auto;
+                border-collapse: collapse;
+            }
+
+            td, th {
+                border: 1px solid black;
+                padding: 12px;
+            }
+
+            .occupied {
+                background-color: red;
+                color: white;
+            }
+
+            .available {
+                background-color: lightgreen;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Administrator Dashboard</h1>
+
+        <h2>Total Sales Collected</h2>
+
+        <h2>${{ "%.2f"|format(total_sales) }}</h2>
+
+        <h2>Bus Seating Chart</h2>
+
+        <table>
+            {% for row in seating_chart %}
+            <tr>
+                <td>Row {{ loop.index }}</td>
+
+                {% for seat in row %}
+                <td class="{{ 'occupied' if seat.occupied else 'available' }}">
+                    {{ seat.column }}
+                    <br>
+                    {{ 'Occupied' if seat.occupied else 'Available' }}
+                </td>
+                {% endfor %}
+
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h2>Reservations</h2>
+
+        <table>
+            <tr>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Row</th>
+                <th>Column</th>
+                <th>Reservation Code</th>
+                <th>Price</th>
+                <th>Action</th>
+            </tr>
+
+            {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.first_name }}</td>
+                <td>{{ reservation.last_name }}</td>
+                <td>{{ reservation.seat_row }}</td>
+                <td>{{ reservation.seat_column }}</td>
+                <td>{{ reservation.reservation_code }}</td>
+                <td>{{ "%.2f"|format(reservation.price) }}</td>
+
+                <td>
+                    <form method="POST" action="{{ url_for('delete_reservation', reservation_id=reservation.id) }}">
+                        
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <br>
+
+        <a href="{{ url_for('admin_logout') }}">Logout</a>
+
+        <br><br>
+
+        <a href="{{ url_for('index') }}">Return to Main Menu</a>
+    </body>
+</html>
