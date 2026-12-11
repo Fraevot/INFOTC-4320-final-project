@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Reservation Confirmed</title>
+        <style>
+            body {
+                font-family: Arial;
+                text-align: center;
+            }
+
+            .seating-chart {
+                display: inline-block;
+                background-color: lightgray;
+                border-radius: 15px;
+                padding: 10px 15px;
+                font-weight: bold;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Reserve Your Seat</h1>
+
+        <!-- Confirmation message -->
+        <p>Congratulations {{ reservation.first_name }}! Row: {{ reservation.seat_row }}, Seat: {{ reservation.seat_column }} is now reserved for you. Enjoy your trip!</p>
+        <p>Your eticket number is: {{ reservation.reservation_code }}</p>
+
+        <h2>Seating Chart</h2>
+        <p><b>X = Reserved Seat : O = Available Seat</b></p>
+
+        <!-- Updated seating chart with the new seat -->
+        <div class="seating-chart">
+            {% for row in seating_chart %}
+                {{ row }}<br>
+            {% endfor %}
+        </div>
+
+        <br><br>
+
+        <a href="{{ url_for('reserve') }}">Reserve Another Seat</a>
+        <br><br>
+        <a href="{{ url_for('index') }}">Return to Main Menu</a>
+    </body>
+</html>

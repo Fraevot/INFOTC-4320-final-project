@@ -9,6 +9,13 @@
                 font-family: Arial;
                 text-align: center;
             }
+            .seating-chart {
+                display: inline-block;
+                background-color: lightgray;
+                border-radius: 15px;
+                padding: 10px 15px;
+                font-weight: bold;
+            }
         </style>
     </head>
     <body>
@@ -20,6 +27,17 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
+        <h2>Seating Chart</h2>
+        <p><b>X = Reserved Seat : O = Available Seat</b></p>
+
+        <!-- Print each row of the seating chart -->
+        <div class="seating-chart">
+            {% for row in seating_chart %}
+                {{ row }}<br>
+            {% endfor %}
+        </div>
+
+        <br><br>
         <form method="POST">
             <label>First Name:</label>
             <input type="text" name="first_name" required>
