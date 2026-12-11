@@ -15,7 +15,8 @@ app = Flask(__name__)
 
 # App config
 app.config['SECRET_KEY'] = 'dahsecret'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///reservations.db'
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(BASE_DIR, 'reservations.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
@@ -27,23 +28,42 @@ login_manager.login_view = 'admin_login'
 
 # Admin database model
 class Admin(UserMixin, db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), unique=True, nullable=False)
-    password = db.Column(db.String(255), nullable=False)
+    __tablename__ = 'admins'
+
+    username = db.Column(db.Text, primary_key=True)
+    password = db.Column(db.Text, nullable=False)
+
+    def get_id(self):
+        return self.username
 
 # Reservation database model
 class Reservation(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    first_name = db.Column(db.String(50), nullable=False)
-    last_name = db.Column(db.String(50), nullable=False)
-    seat_row = db.Column(db.Integer, nullable=False)
-    seat_column = db.Column(db.Integer, nullable=False)
-    reservation_code = db.Column(db.String(20), unique=True)
-    price = db.Column(db.Float, nullable=False)
+    __tablename__ = 'reservations'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    passenger_name = db.Column('passengerName', db.Text, nullable=False)
+    seat_row = db.Column('seatRow', db.Integer, nullable=False)
+    seat_column = db.Column('seatColumn', db.Integer, nullable=False)
+    reservation_code = db.Column('eTicketNumber', db.Text, nullable=False)
+    created = db.Column(db.DateTime, nullable=False,
+                        server_default=db.func.current_timestamp())
+
+    @property
+    def first_name(self):
+        return self.passenger_name.split(' ', 1)[0]
+
+    @property
+    def last_name(self):
+        parts = self.passenger_name.split(' ', 1)
+        return parts[1] if len(parts) > 1 else ''
+
+    @property
+    def price(self):
+        return get_cost_matrix()[self.seat_row][self.seat_column]
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(Admin, int(user_id))
+    return db.session.get(Admin, (user_id))
 
 # Cost matrix
 def get_cost_matrix():
