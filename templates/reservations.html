@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <metacharset=UTF-8>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Reserve Seat</title>
+        <style>
+            body {
+                font-family: Arial;
+                text-align: center;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Reserve Seat</h1>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="POST">
+            <label>First Name:</label>
+            <input type="text" name="first_name" required>
+            <br><br>
+
+            <label>Last Name:</label>
+            <input type="text" name="last_name" required>
+
+            <br><br>
+
+            <label>Seat Row (1-12):</label>
+            <input type="number" name="seat_row" min="1" max="12" required>
+
+            <br><br>
+
+            <label>Seat Column(1-4):</label>
+            <input type="number" name="seat_column" min="1" max="4" required>
+            <br><br>
+
+            <button type="submit">Reserve Seat</button>
+        </form>
+        <br><br>
+
+        <a href="{{url_for ('index')}}">Return to Main Menu</a>
+    </body>
+</html>

@@ -71,6 +71,46 @@ def initialize_database():
 def index():
     return render_template('index.html')
 
+# Reservations page
+@app.route('/reserve', methods=['GET', 'POST'])
+def reserve():
+    if request.method == 'POST':
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', ''.strip())
+
+        if not first_name or not last_name:
+            flash('Enter your first and last name')
+            return redirect(url_for('reserve'))
+        try:
+            seat_row = int(request.form.get('seat_row'))
+            seat_column = int(request.form.get('seat_column'))
+        except (TypeError, ValueError):
+            flash('Must be a number')
+            return redirect(url_for('reserve'))
+        if not (1 <= seat_row <= 12) or not (1 <= seat_column <= 4):
+            flash ('Row must be 1-12 and column 1-4')
+            return redirect(url_for('reserve'))
+        if Reservation.query.filter_by(seat_row=seat_row, seat_column=seat_column).first():
+            flash('Seat already taken')
+            return redirect(url_for('reserve'))
+        price = get_cost_matrix()[seat_row -1][seat_column -1]
+        code = f"R{seat_row}C{seat_column}-{first_name[0].upper()}{last_name[0].upper()}-{Reservation.query.count() + 1}"
+
+        new_res = Reservation(
+            first_name=first_name,
+            last_name=last_name,
+            seat_row=seat_row,
+            seat_column=seat_column,
+            reservation_code=code,
+            price=price
+        )
+        db.session.add(new_res)
+        db.session.commit()
+
+        flash(f'Reseervation complete. Code: {code} (${price:.2f})')
+        return redirect(url_for('reserve'))
+    return render_template('reservations.html')
+
 # Admin login page
 @app.route('/admin-login', methods=['GET', 'POST'])
 def admin_login():
