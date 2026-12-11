@@ -107,9 +107,30 @@ def reserve():
         db.session.add(new_res)
         db.session.commit()
 
-        flash(f'Reseervation complete. Code: {code} (${price:.2f})')
+        # Send them to the confirmation page
+        return redirect(url_for('confirmation', reservation_id=new_res.id))
+    return render_template('reservations.html', seating_chart=get_seating_chart())
+
+# Seating chart (X = reserved, O = available)
+def get_seating_chart():
+    seating_chart = [['O' for column in range(4)] for row in range(12)]
+
+    # Mark every reserved seat with an X
+    for reservation in Reservation.query.all():
+        seating_chart[reservation.seat_row - 1][reservation.seat_column - 1] = 'X'
+
+    return seating_chart
+
+# Confirmation page
+@app.route('/confirmation/<int:reservation_id>')
+def confirmation(reservation_id):
+    reservation = db.session.get(Reservation, reservation_id)
+
+    if not reservation:
+        flash('Reservation not found')
         return redirect(url_for('reserve'))
-    return render_template('reservations.html')
+
+    return render_template('confirmation.html', reservation=reservation, seating_chart=get_seating_chart())
 
 # Admin login page
 @app.route('/admin-login', methods=['GET', 'POST'])
