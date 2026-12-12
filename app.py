@@ -59,7 +59,7 @@ class Reservation(db.Model):
 
     @property
     def price(self):
-        return get_cost_matrix()[self.seat_row][self.seat_column]
+        return get_cost_matrix()[self.seat_row - 1][self.seat_column - 1]
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -113,7 +113,6 @@ def reserve():
         if Reservation.query.filter_by(seat_row=seat_row, seat_column=seat_column).first():
             flash('Seat already taken')
             return redirect(url_for('reserve'))
-        price = get_cost_matrix()[seat_row -1][seat_column -1]
         code = f"R{seat_row}C{seat_column}-{first_name[0].upper()}{last_name[0].upper()}-{Reservation.query.count() + 1}"
 
         new_res = Reservation(
